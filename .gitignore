@@ -2,3 +2,15 @@ node_modules/
 dist/
 .DS_Store
 .env
+# .NET
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Local certificates
+*.pfx
+*.p12
