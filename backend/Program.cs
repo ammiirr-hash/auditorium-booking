@@ -3,6 +3,7 @@ using backend.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<IAppInfoService, AppInfoService>();
+builder.Services.AddSingleton<TicketService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
