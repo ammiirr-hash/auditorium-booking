@@ -1,9 +1,15 @@
+using backend.Data;
 using backend.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("Default")));
+
 builder.Services.AddSingleton<IAppInfoService, AppInfoService>();
-builder.Services.AddSingleton<TicketService>();
+builder.Services.AddScoped<TicketService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -24,7 +30,7 @@ app.MapGet("/info", (IAppInfoService appInfoService) =>
     {
         Application = appInfoService.GetApplicationName(),
         Environment = app.Environment.EnvironmentName,
-        Version = "Lab 7"
+        Version = "Lab 10"
     }));
 
 app.UseAuthorization();
