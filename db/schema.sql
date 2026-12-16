@@ -8,7 +8,7 @@ DROP TABLE IF EXISTS sites CASCADE;
 CREATE TABLE sites (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
-    description TEXT
+    description VARCHAR(500)
 );
 
 CREATE TABLE users (
@@ -20,10 +20,12 @@ CREATE TABLE users (
 CREATE TABLE tickets (
     id SERIAL PRIMARY KEY,
     number INTEGER NOT NULL UNIQUE,
-    title VARCHAR(80) NOT NULL CHECK (char_length(title) BETWEEN 5 AND 80),
-    description VARCHAR(500) NOT NULL CHECK (char_length(description) BETWEEN 10 AND 500),
+    title VARCHAR(80) NOT NULL
+        CHECK (char_length(title) BETWEEN 5 AND 80),
+    description VARCHAR(500) NOT NULL
+        CHECK (char_length(description) BETWEEN 10 AND 500),
     site_id INTEGER NOT NULL REFERENCES sites(id),
-    status TEXT NOT NULL DEFAULT 'New'
+    status VARCHAR(20) NOT NULL DEFAULT 'New'
         CHECK (status IN ('New', 'InProgress', 'Closed', 'Cancelled')),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_by_user_id INTEGER NOT NULL REFERENCES users(id),
