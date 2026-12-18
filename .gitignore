@@ -14,3 +14,7 @@ dist/
 # Local certificates
 *.pfx
 *.p12
+Get-Content .gitignore -Encoding UTF8
+# Local development settings
+**/appsettings.Development.json
+**/appsettings.*.local.json
