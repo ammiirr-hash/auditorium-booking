@@ -1,12 +1,15 @@
 
+using System.Security.Claims;
 using backend.Dtos;
 using backend.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers;
 
 [ApiController]
 [Route("api/tickets")]
+[Authorize]
 public class TicketsController : ControllerBase
 {
     private readonly TicketService _service;
@@ -17,10 +20,18 @@ public class TicketsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,Operator")]
     public ActionResult<TicketResponse> Create(CreateTicketRequest request)
     {
-        var ticket = _service.Create(request);
-        return CreatedAtAction(nameof(GetById), new { id = ticket.Id }, ticket);
+        var userId = int.Parse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var ticket = _service.Create(request, userId);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = ticket.Id },
+            ticket);
     }
 
     [HttpGet]
@@ -37,6 +48,7 @@ public class TicketsController : ControllerBase
     }
 
     [HttpPatch("{id:int}/assignee")]
+    [Authorize(Roles = "Admin,Operator")]
     public IActionResult Assign(int id, AssignTicketRequest request)
     {
         return _service.Assign(id, request.AssigneeUserId)
@@ -45,12 +57,25 @@ public class TicketsController : ControllerBase
     }
 
     [HttpPatch("{id:int}/status")]
-    public IActionResult ChangeStatus(int id, ChangeTicketStatusRequest request)
+    [Authorize(Roles = "Admin,Teacher")]
+    public IActionResult ChangeStatus(
+        int id,
+        ChangeTicketStatusRequest request)
     {
-        var result = _service.ChangeStatus(id, request.Status);
+        var userId = int.Parse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var result = _service.ChangeStatus(
+            id,
+            request.Status,
+            userId,
+            User.IsInRole("Admin"));
 
         if (result == "NotFound")
             return NotFound();
+
+        if (result == "Forbidden")
+            return Forbid();
 
         if (result == "BadRequest")
             return BadRequest(new { message = "Недопустимый статус." });

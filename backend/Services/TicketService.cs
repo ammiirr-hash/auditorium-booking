@@ -15,17 +15,17 @@ public class TicketService
         _context = context;
     }
 
-    public TicketResponse Create(CreateTicketRequest request)
+    public TicketResponse Create(CreateTicketRequest request, int creatorUserId)
     {
         var siteExists = _context.Sites.Any(x => x.Id == request.SiteId);
 
         if (!siteExists)
             throw new ArgumentException("Аудитория не найдена.");
 
-        var creator = _context.Users.OrderBy(x => x.Id).FirstOrDefault();
+        var creator = _context.Users.FirstOrDefault(x => x.Id == creatorUserId);
 
         if (creator == null)
-            throw new InvalidOperationException("В базе нет пользователей.");
+            throw new InvalidOperationException("Пользователь не найден.");
 
         var newStatus = _context.Statuses.First(x => x.Code == "New");
 
@@ -42,7 +42,7 @@ public class TicketService
             StatusId = newStatus.Id,
             Status = newStatus,
             CreatedAt = DateTime.Now,
-            CreatedByUserId = creator.Id
+            CreatedByUserId = creatorUserId
         };
 
         _context.Tickets.Add(ticket);
@@ -85,14 +85,22 @@ public class TicketService
         return true;
     }
 
-    public string? ChangeStatus(int id, string status)
+    public string? ChangeStatus(
+        int id,
+        string status,
+        int currentUserId,
+        bool isAdmin)
     {
         var ticket = _context.Tickets.FirstOrDefault(x => x.Id == id);
 
         if (ticket == null)
             return "NotFound";
 
-        var targetStatus = _context.Statuses.FirstOrDefault(x => x.Code == status);
+        if (!isAdmin && ticket.AssigneeUserId != currentUserId)
+            return "Forbidden";
+
+        var targetStatus = _context.Statuses
+            .FirstOrDefault(x => x.Code == status);
 
         if (targetStatus == null)
             return "BadRequest";

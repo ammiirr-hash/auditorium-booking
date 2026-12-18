@@ -102,6 +102,10 @@ public class AppDbContext : DbContext
                 .HasColumnName("email")
                 .HasMaxLength(150)
                 .IsRequired();
+            entity.Property(x => x.PasswordHash)
+                .HasColumnName("password_hash")
+                .HasMaxLength(500)
+                .IsRequired();
 
             entity.Property(x => x.RoleId).HasColumnName("role_id");
 

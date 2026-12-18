@@ -1,3 +1,4 @@
+
 <script setup>
 defineProps({
   items: { type: Array, required: true }
@@ -11,7 +12,8 @@ defineProps({
         <tr>
           <th>Номер</th>
           <th>Тема</th>
-          <th>auditoriumId</th>
+          <th>Описание</th>
+          <th>Аудитория</th>
           <th>Статус</th>
         </tr>
       </thead>
@@ -19,7 +21,8 @@ defineProps({
         <tr v-for="item in items" :key="item.id">
           <td>{{ item.number }}</td>
           <td>{{ item.title }}</td>
-          <td>{{ item.auditoriumId }}</td>
+          <td>{{ item.description }}</td>
+          <td>{{ item.siteId }}</td>
           <td>
             <span class="status" :class="'status-' + item.status.toLowerCase()">
               {{ item.status }}

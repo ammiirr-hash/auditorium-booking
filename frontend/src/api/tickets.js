@@ -5,9 +5,17 @@ import {
 } from './mockTickets.js'
 
 // true — учебный mock, false — настоящий fetch
-const USE_MOCK = true
+const USE_MOCK = false
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL
+
+function getAuthHeaders() {
+  const token = localStorage.getItem('token')
+
+  return token
+    ? { Authorization: `Bearer ${token}` }
+    : {}
+}
 
 export async function getTickets() {
   if (USE_MOCK) {
@@ -20,7 +28,9 @@ export async function getTickets() {
     return result.data
   }
 
-  const response = await fetch(`${baseUrl}/api/tickets`)
+  const response = await fetch(`${baseUrl}/api/tickets`, {
+    headers: getAuthHeaders()
+  })
 
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`)
@@ -47,7 +57,8 @@ export async function createTicket(body) {
   const response = await fetch(`${baseUrl}/api/tickets`, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      ...getAuthHeaders()
     },
     body: JSON.stringify(body)
   })
