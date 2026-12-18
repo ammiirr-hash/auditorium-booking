@@ -32,6 +32,7 @@ CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     full_name VARCHAR(150) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
+    password_hash VARCHAR(500) NOT NULL DEFAULT '',
     role_id INTEGER NOT NULL REFERENCES roles(id)
 );
 

@@ -40,3 +40,13 @@ SELECT
 FROM users u
 JOIN roles r ON r.id = u.role_id
 ORDER BY u.id;
+-- 5. Проверка сквозного сценария ЛР12 по номеру заявки
+SELECT
+    t.id,
+    t.number,
+    t.title,
+    st.code AS status,
+    t.assignee_user_id
+FROM tickets t
+JOIN statuses st ON st.id = t.status_id
+WHERE t.id = 8;

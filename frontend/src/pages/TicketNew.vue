@@ -52,7 +52,7 @@ async function onCreate() {
   try {
     const createdTicket = await createTicket({
       title,
-      auditoriumId,
+      siteId: auditoriumId,
       description
     })
 

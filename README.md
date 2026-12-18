@@ -131,3 +131,65 @@ dotnet run
 - ЛР9 — добавление справочников ролей и статусов.
 - ЛР10 — подключение Entity Framework Core и PostgreSQL.
 - ЛР11 — авторизация и разграничение прав доступа.
+
+
+## Версии технологий
+
+- .NET 10
+- Vue 3
+- Vite 8
+- PostgreSQL 16
+- Entity Framework Core
+- Node.js и npm
+
+## Создание базы данных
+
+Создать базу данных PostgreSQL с именем `course_tickets`.
+
+Настроить строку подключения через .NET User Secrets:
+
+```bash
+cd backend
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_tickets;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+```
+
+Настроить JWT и начальные пароли пользователей через User Secrets.
+
+Применить миграции:
+
+```bash
+dotnet ef database update
+```
+
+## Настройка frontend
+
+Создать файл `.env` на основе `.env.example`.
+
+Пример настроек:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000
+```
+
+Рабочий режим использует API, mock отключён.
+
+## Проверочный сценарий ЛР12
+
+1. Войти под пользователем Operator.
+2. Создать заявку через Vue.
+3. Назначить исполнителя Teacher.
+4. Войти под пользователем Teacher.
+5. Изменить статус назначенной заявки на `InProgress`.
+6. Проверить один и тот же ID в интерфейсе, Network и PostgreSQL.
+7. Перезапустить API и убедиться, что заявка сохранилась.
+
+## Известные ограничения
+
+- Проект предназначен для локального учебного использования.
+- Для запуска необходимы PostgreSQL, .NET SDK и Node.js.
+- Секреты и пароли задаются локально через User Secrets и не хранятся в Git.
+
+## Лабораторная работа 12
+
+- ЛР12 — сквозная сборка Vue, ASP.NET Core Web API и PostgreSQL.
+- Отчёт: [ЛР12](docs/reports/lab-12.md).
