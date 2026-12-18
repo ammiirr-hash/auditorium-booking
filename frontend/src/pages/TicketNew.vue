@@ -91,12 +91,15 @@ async function onCreate() {
       <p v-if="errors.title" class="error">{{ errors.title }}</p>
 
       <label for="auditoriumId">Номер аудитории</label>
-      <input
+      <select
         id="auditoriumId"
         v-model.number="form.auditoriumId"
         name="auditoriumId"
-        type="number"
       >
+        <option :value="0" disabled>Выберите аудиторию</option>
+        <option :value="1">Аудитория 205</option>
+        <option :value="2">Аудитория 310</option>
+      </select>
       <p v-if="errors.auditoriumId" class="error">
         {{ errors.auditoriumId }}
       </p>

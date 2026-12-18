@@ -44,9 +44,15 @@
 - [Архитектура](docs/architecture.md)
 - [Матрица ролей и прав доступа](docs/role-matrix.md)
 - [Отчёт ЛР11](docs/reports/lab-11.md)
+- [Чек-лист приёмки](docs/acceptance-check.md)
+- [Известные дефекты](docs/known-defects.md)
+- [Отчёт ЛР12](docs/reports/lab-12.md)
 
 ## Запуск клиента
 
+Клиент и сервер запускаются одновременно в двух отдельных терминалах PowerShell.
+
+Перед первым запуском создать файл `frontend/.env` на основе `frontend/.env.example`.
 Перейти в папку frontend:
 
 ```bash
@@ -68,6 +74,8 @@ npm run dev
 Открыть адрес Vite, обычно http://localhost:5173.
 
 ## Запуск серверной части (ASP.NET Core Web API)
+
+Открыть второе окно PowerShell из корневой папки проекта.
 
 Перейти в папку backend:
 
@@ -94,28 +102,67 @@ dotnet run
 - Проверка доступности: http://localhost:5000/health
 - Информация о приложении: http://localhost:5000/info
 
-## База данных
+## Создание базы данных и первичная настройка
 
-Для хранения данных используется PostgreSQL.
+### Требования
 
-Подключение к базе данных настраивается через .NET User Secrets:
+- PostgreSQL 16;
+- .NET SDK 10;
+- установленный инструмент dotnet-ef 10;
+- Node.js 22.18.0 или новее из поддерживаемых версий.
 
-- `ConnectionStrings:Default`
-- `Jwt:Key`
-- `Jwt:Issuer`
-- `Jwt:Audience`
+### Создание базы данных
 
-Пароли пользователей для первоначальной инициализации также задаются через User Secrets.
+Создать пустую базу данных PostgreSQL с именем `course_tickets`.
 
-Секреты и реальные пароли не должны храниться в Git.
+### Настройка секретов
 
-## Роли и права доступа
+Перейти в папку backend:
 
-| Роль | Права |
-|---|---|
-| Admin | Полный доступ |
-| Operator | Просмотр, создание заявок, назначение исполнителей |
-| Teacher | Просмотр и изменение статуса только назначенных ему заявок |
+```powershell
+cd backend
+```
+
+Настроить строку подключения:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_tickets;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+```
+
+Настроить JWT:
+
+```powershell
+dotnet user-secrets set "Jwt:Key" "ВАШ_СЕКРЕТНЫЙ_КЛЮЧ"
+dotnet user-secrets set "Jwt:Issuer" "AuditoriumBooking"
+dotnet user-secrets set "Jwt:Audience" "AuditoriumBooking"
+```
+
+Настроить начальные пароли пользователей:
+
+```powershell
+dotnet user-secrets set "InitialPasswords:petrov@example.com" "ПАРОЛЬ_ОПЕРАТОРА"
+dotnet user-secrets set "InitialPasswords:ivanov@example.com" "ПАРОЛЬ_ПРЕПОДАВАТЕЛЯ"
+```
+
+### Применение миграций и заполнение данными
+
+Применить миграции из папки backend:
+
+```powershell
+dotnet ef database update
+```
+
+Вернуться в корень проекта:
+
+```powershell
+cd ..
+```
+
+В pgAdmin открыть Query Tool базы `course_tickets` и выполнить содержимое файла `db/seed.sql`.
+
+Миграции автоматически создают таблицы, роли и статусы. Файл `seed.sql` добавляет аудитории, учебных пользователей и заявки.
+
+**Важно:** не выполнять `db/schema.sql` после применения миграций. Этот файл удаляет существующие таблицы и предназначен для отдельного учебного пересоздания схемы.
 
 ## Авторизация и безопасность
 
@@ -132,34 +179,17 @@ dotnet run
 - ЛР10 — подключение Entity Framework Core и PostgreSQL.
 - ЛР11 — авторизация и разграничение прав доступа.
 
-
 ## Версии технологий
-
-- .NET 10
-- Vue 3
-- Vite 8
+- .NET SDK 10
+- ASP.NET Core 10
+- Entity Framework Core 10.0.0
+- Npgsql EF Core Provider 10.0.0
+- Vue 3.5.42
+- Vue Router 5.4.0
+- Vite 8.2.2
 - PostgreSQL 16
-- Entity Framework Core
-- Node.js и npm
-
-## Создание базы данных
-
-Создать базу данных PostgreSQL с именем `course_tickets`.
-
-Настроить строку подключения через .NET User Secrets:
-
-```bash
-cd backend
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_tickets;Username=postgres;Password=ВАШ_ПАРОЛЬ"
-```
-
-Настроить JWT и начальные пароли пользователей через User Secrets.
-
-Применить миграции:
-
-```bash
-dotnet ef database update
-```
+- Node.js 22.18.0 или 24.12.0 и новее
+- dotnet-ef 10.0.0
 
 ## Настройка frontend
 

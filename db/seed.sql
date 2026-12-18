@@ -1,16 +1,5 @@
 
--- Роли пользователей
-INSERT INTO roles (id, code, name) VALUES
-(1, 'Admin', 'Администратор'),
-(2, 'Teacher', 'Преподаватель'),
-(3, 'Operator', 'Оператор');
 
--- Статусы заявок
-INSERT INTO statuses (id, code, name) VALUES
-(1, 'New', 'Новая'),
-(2, 'InProgress', 'В работе'),
-(3, 'Closed', 'Закрыта'),
-(4, 'Cancelled', 'Отменена');
 
 -- Учебные аудитории
 INSERT INTO sites (name, description) VALUES
