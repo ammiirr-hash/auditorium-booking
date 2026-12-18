@@ -22,6 +22,55 @@ namespace backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("backend.Models.Role", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("roles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "Admin",
+                            Name = "Администратор"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "Teacher",
+                            Name = "Преподаватель"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Operator",
+                            Name = "Оператор"
+                        });
+                });
+
             modelBuilder.Entity("backend.Models.Site", b =>
                 {
                     b.Property<int>("Id")
@@ -48,6 +97,61 @@ namespace backend.Migrations
                         .IsUnique();
 
                     b.ToTable("sites", (string)null);
+                });
+
+            modelBuilder.Entity("backend.Models.Status", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("statuses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "New",
+                            Name = "Новая"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "InProgress",
+                            Name = "В работе"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Closed",
+                            Name = "Закрыта"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "Cancelled",
+                            Name = "Отменена"
+                        });
                 });
 
             modelBuilder.Entity("backend.Models.Ticket", b =>
@@ -87,13 +191,9 @@ namespace backend.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("site_id");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasDefaultValue("New")
-                        .HasColumnName("status");
+                    b.Property<int>("StatusId")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_id");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -113,14 +213,12 @@ namespace backend.Migrations
                     b.HasIndex("SiteId")
                         .HasDatabaseName("tickets_site_id_idx");
 
-                    b.HasIndex("Status")
-                        .HasDatabaseName("tickets_status_idx");
+                    b.HasIndex("StatusId")
+                        .HasDatabaseName("tickets_status_id_idx");
 
                     b.ToTable("tickets", null, t =>
                         {
                             t.HasCheckConstraint("tickets_description_check", "char_length(description) BETWEEN 10 AND 500");
-
-                            t.HasCheckConstraint("tickets_status_check", "status IN ('New', 'InProgress', 'Closed', 'Cancelled')");
 
                             t.HasCheckConstraint("tickets_title_check", "char_length(title) BETWEEN 5 AND 80");
                         });
@@ -147,10 +245,16 @@ namespace backend.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("full_name");
 
+                    b.Property<int>("RoleId")
+                        .HasColumnType("integer")
+                        .HasColumnName("role_id");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("RoleId");
 
                     b.ToTable("users", (string)null);
                 });
@@ -159,18 +263,25 @@ namespace backend.Migrations
                 {
                     b.HasOne("backend.Models.User", "AssigneeUser")
                         .WithMany("AssignedTickets")
-                        .HasForeignKey("AssigneeUserId");
+                        .HasForeignKey("AssigneeUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("backend.Models.User", "CreatedByUser")
                         .WithMany("CreatedTickets")
                         .HasForeignKey("CreatedByUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Models.Site", "Site")
                         .WithMany("Tickets")
                         .HasForeignKey("SiteId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.Status", "Status")
+                        .WithMany("Tickets")
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("AssigneeUser");
@@ -178,9 +289,32 @@ namespace backend.Migrations
                     b.Navigation("CreatedByUser");
 
                     b.Navigation("Site");
+
+                    b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("backend.Models.User", b =>
+                {
+                    b.HasOne("backend.Models.Role", "Role")
+                        .WithMany("Users")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("backend.Models.Role", b =>
+                {
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("backend.Models.Site", b =>
+                {
+                    b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("backend.Models.Status", b =>
                 {
                     b.Navigation("Tickets");
                 });

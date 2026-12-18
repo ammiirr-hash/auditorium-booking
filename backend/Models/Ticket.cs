@@ -7,7 +7,10 @@ public class Ticket
     public string Title { get; set; } = "";
     public int SiteId { get; set; }
     public string Description { get; set; } = "";
-    public string Status { get; set; } = "New";
+
+    public int StatusId { get; set; }
+    public Status Status { get; set; } = null!;
+
     public DateTime CreatedAt { get; set; }
     public int CreatedByUserId { get; set; }
     public int? AssigneeUserId { get; set; }

@@ -1,3 +1,4 @@
+
 using backend.Data;
 using backend.Dtos;
 using backend.Models;
@@ -17,14 +18,16 @@ public class TicketService
     public TicketResponse Create(CreateTicketRequest request)
     {
         var siteExists = _context.Sites.Any(x => x.Id == request.SiteId);
+
         if (!siteExists)
             throw new ArgumentException("Аудитория не найдена.");
 
         var creator = _context.Users.OrderBy(x => x.Id).FirstOrDefault();
 
         if (creator == null)
-            throw new InvalidOperationException(
-                "В базе данных нет пользователей. Добавьте пользователя в таблицу users.");
+            throw new InvalidOperationException("В базе нет пользователей.");
+
+        var newStatus = _context.Statuses.First(x => x.Code == "New");
 
         var nextNumber = (_context.Tickets
             .Select(x => (int?)x.Number)
@@ -36,7 +39,8 @@ public class TicketService
             Title = request.Title,
             SiteId = request.SiteId,
             Description = request.Description,
-            Status = "New",
+            StatusId = newStatus.Id,
+            Status = newStatus,
             CreatedAt = DateTime.Now,
             CreatedByUserId = creator.Id
         };
@@ -51,7 +55,9 @@ public class TicketService
     {
         return _context.Tickets
             .AsNoTracking()
+            .Include(x => x.Status)
             .OrderBy(x => x.Id)
+            .AsEnumerable()
             .Select(ToResponse)
             .ToList();
     }
@@ -60,6 +66,7 @@ public class TicketService
     {
         var ticket = _context.Tickets
             .AsNoTracking()
+            .Include(x => x.Status)
             .FirstOrDefault(x => x.Id == id);
 
         return ticket == null ? null : ToResponse(ticket);
@@ -69,10 +76,7 @@ public class TicketService
     {
         var ticket = _context.Tickets.FirstOrDefault(x => x.Id == id);
 
-        if (ticket == null)
-            return false;
-
-        if (!_context.Users.Any(x => x.Id == userId))
+        if (ticket == null || !_context.Users.Any(x => x.Id == userId))
             return false;
 
         ticket.AssigneeUserId = userId;
@@ -88,21 +92,15 @@ public class TicketService
         if (ticket == null)
             return "NotFound";
 
-        var allowedStatuses = new[]
-        {
-            "New",
-            "InProgress",
-            "Closed",
-            "Cancelled"
-        };
+        var targetStatus = _context.Statuses.FirstOrDefault(x => x.Code == status);
 
-        if (!allowedStatuses.Contains(status))
+        if (targetStatus == null)
             return "BadRequest";
 
         if (status == "InProgress" && ticket.AssigneeUserId == null)
             return "Conflict";
 
-        ticket.Status = status;
+        ticket.StatusId = targetStatus.Id;
         _context.SaveChanges();
 
         return null;
@@ -116,7 +114,7 @@ public class TicketService
             Title = ticket.Title,
             SiteId = ticket.SiteId,
             Description = ticket.Description,
-            Status = ticket.Status,
+            Status = ticket.Status.Code,
             AssigneeUserId = ticket.AssigneeUserId
         };
 }

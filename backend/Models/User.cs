@@ -6,6 +6,9 @@ public class User
     public string FullName { get; set; } = "";
     public string Email { get; set; } = "";
 
+    public int RoleId { get; set; }
+    public Role Role { get; set; } = null!;
+
     public ICollection<Ticket> CreatedTickets { get; set; } = new List<Ticket>();
     public ICollection<Ticket> AssignedTickets { get; set; } = new List<Ticket>();
 }
