@@ -47,6 +47,9 @@
 - [Чек-лист приёмки](docs/acceptance-check.md)
 - [Известные дефекты](docs/known-defects.md)
 - [Отчёт ЛР12](docs/reports/lab-12.md)
+- [Чек-лист предзащиты ЛР13](docs/predefense-check.md)
+- [Пояснительная записка](docs/kursovaya-zapiska.md)
+- [Отчёт ЛР13](docs/reports/lab-13.md)
 
 ## Запуск клиента
 

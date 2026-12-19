@@ -1,4 +1,3 @@
-
 using backend.Data;
 using backend.Dtos;
 using backend.Models;
@@ -48,7 +47,7 @@ public class TicketService
         _context.Tickets.Add(ticket);
         _context.SaveChanges();
 
-        return ToResponse(ticket);
+        return GetById(ticket.Id)!;
     }
 
     public List<TicketResponse> GetAll()
@@ -56,8 +55,9 @@ public class TicketService
         return _context.Tickets
             .AsNoTracking()
             .Include(x => x.Status)
+            .Include(x => x.Site)
+            .Include(x => x.AssigneeUser)
             .OrderBy(x => x.Id)
-            .AsEnumerable()
             .Select(ToResponse)
             .ToList();
     }
@@ -67,6 +67,8 @@ public class TicketService
         var ticket = _context.Tickets
             .AsNoTracking()
             .Include(x => x.Status)
+            .Include(x => x.Site)
+            .Include(x => x.AssigneeUser)
             .FirstOrDefault(x => x.Id == id);
 
         return ticket == null ? null : ToResponse(ticket);
@@ -121,8 +123,10 @@ public class TicketService
             Number = ticket.Number,
             Title = ticket.Title,
             SiteId = ticket.SiteId,
+            SiteName = ticket.Site.Name,
             Description = ticket.Description,
             Status = ticket.Status.Code,
-            AssigneeUserId = ticket.AssigneeUserId
+            AssigneeUserId = ticket.AssigneeUserId,
+            AssigneeName = ticket.AssigneeUser?.FullName
         };
 }
